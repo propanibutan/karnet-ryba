@@ -56,10 +56,6 @@ Ponieważ jest to statyczna strona w jednym pliku `index.html`, możesz ją opub
   1. Wrzuć plik `index.html` do repozytorium na GitHubie.
   2. Wejdź w **Settings → Pages**.
   3. W sekcji *Branch* wybierz `main` i folder `/ (root)`, a następnie kliknij **Save**.
-* **Netlify Drop:**
-  1. Wejdź na `app.netlify.com/drop`.
-  2. Przeciągnij folder z plikiem `index.html`.
-  3. Otrzymasz gotowy link HTTPS.
 
 ---
 
