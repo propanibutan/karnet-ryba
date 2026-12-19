@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Świąteczny Karnet na Basen UCS UMK – dla Ryby</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: czysta czcionka bezszeryfowa Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+                    },
+                    colors: {
+                        forest: {
+                            950: '#0b1f1a',
+                            900: '#123028',
+                            800: '#194035',
+                            700: '#215244',
+                        },
+                        gold: {
+                            300: '#f2d98d',
+                            400: '#e2c25f',
+                            500: '#d4af37',
+                            600: '#b38e24',
+                        },
+                        cream: {
+                            100: '#f3efe6',
+                            200: '#dfd8c8',
+                            300: '#b8c7c0',
+                        }
+                    },
+                    animation: {
+                        'stamp-in': 'stampIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'fade-in': 'fadeIn 0.25s ease-out forwards',
+                        'slide-up': 'slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        stampIn: {
+                            '0%': { transform: 'scale(1.6) rotate(-18deg)', opacity: '0' },
+                            '70%': { transform: 'scale(0.92) rotate(4deg)', opacity: '1' },
+                            '100%': { transform: 'scale(1) rotate(0deg)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(24px) scale(0.98)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Spójna czcionka bezszeryfowa Inter w całym interfejsie */
+        * {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #0b1f1a;
+            background-image:
+                radial-gradient(circle at 18% 0%, rgba(25, 64, 53, 0.92) 0%, transparent 55%),
+                radial-gradient(circle at 82% 100%, rgba(212, 175, 55, 0.1) 0%, transparent 50%);
+            color: #f3efe6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Warstwa opadającego śniegu */
+        #snow-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            transition: opacity 0.35s ease;
+        }
+
+        #snow-container.snow-off {
+            opacity: 0;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -16px;
+            color: rgba(243, 239, 230, 0.5);
+            user-select: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 0.7; }
+            100% {
+                transform: translateY(105vh) translateX(26px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Karty w stylu świątecznej elegancji z efektem glassmorphism */
+        .festive-card {
+            background: rgba(18, 48, 40, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Pola stempli */
+        .stamp-empty {
+            background: rgba(11, 31, 26, 0.55);
+            border: 1.5px dashed rgba(212, 175, 55, 0.32);
+            transition: all 0.2s ease;
+        }
+
+        .stamp-done {
+            background: radial-gradient(circle at center, rgba(212, 175, 55, 0.36) 0%, rgba(18, 48, 40, 0.96) 100%);
+            border: 1.5px solid #d4af37;
+            box-shadow: 0 0 14px rgba(212, 175, 55, 0.28), inset 0 0 8px rgba(212, 175, 55, 0.16);
+            color: #f2d98d;
+        }
+
+        /* Estetyczny pasek przewijania */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0b1f1a; }
+        ::-webkit-scrollbar-thumb { background: #215244; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+        /* Świąteczna rybka w czapce Mikołaja */
+        #santa-fish-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 35;
+            overflow: hidden;
+        }
+
+        #santa-fish-actor {
+            position: fixed;
+            pointer-events: auto;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.45s ease;
+            will-change: transform, opacity;
+            user-select: none;
+            -webkit-user-select: none;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+        }
+
+        #santa-fish-actor.fish-visible {
+            opacity: 1;
+        }
+
+        .fish-svg-wrap {
+            display: inline-block;
+            transition: transform 0.25s ease;
+        }
+
+        #santa-fish-actor:hover .fish-svg-wrap {
+            transform: scale(1.08);
+        }
+
+        .fish-svg-wrap.flipped svg {
+            transform: scaleX(-1);
+        }
+
+        /* Machanie ogonkiem */
+        .fish-tail {
+            transform-origin: 26px 38px;
+            animation: tailWag 1.1s ease-in-out infinite alternate;
+        }
+
+        @keyframes tailWag {
+            0% { transform: rotate(-10deg); }
+            100% { transform: rotate(10deg); }
+        }
+
+        /* Bujanie płetwą boczną */
+        .fish-fin {
+            transform-origin: 50px 44px;
+            animation: finFloat 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes finFloat {
+            0% { transform: rotate(-6deg); }
+            100% { transform: rotate(11deg); }
+        }
+
+        /* Dymek / chmurka podążająca za rybką */
+        #fish-bubble {
+            position: fixed;
+            z-index: 40;
+            pointer-events: none;
+            background: #f3efe6;
+            color: #0b1f1a;
+            border: 2px solid #d4af37;
+            border-radius: 16px;
+            padding: 8px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.3;
+            max-width: 260px;
+            text-align: center;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            transform: translateY(6px) scale(0.94);
+            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            white-space: normal;
+        }
+
+        #fish-bubble::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -8px;
+            transform: translateX(-50%);
+            border-width: 8px 7px 0 7px;
+            border-style: solid;
+            border-color: #d4af37 transparent transparent transparent;
+        }
+
+        #fish-bubble.bubble-below::after {
+            bottom: auto;
+            top: -8px;
+            border-width: 0 7px 8px 7px;
+            border-color: transparent transparent #d4af37 transparent;
+        }
+
+        #fish-bubble.bubble-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Przepływanie rybki przez cały ekran */
+        @keyframes swimAcrossLeftToRight {
+            0% { transform: translate3d(-130px, 0, 0); }
+            20% { transform: translate3d(20vw, -16px, 0); }
+            45% { transform: translate3d(46vw, 14px, 0); }
+            70% { transform: translate3d(72vw, -14px, 0); }
+            90% { transform: translate3d(92vw, 8px, 0); }
+            100% { transform: translate3d(calc(100vw + 130px), -4px, 0); }
+        }
+
+        @keyframes swimAcrossRightToLeft {
+            0% { transform: translate3d(calc(100vw + 130px), 0, 0); }
+            20% { transform: translate3d(80vw, 16px, 0); }
+            45% { transform: translate3d(54vw, -14px, 0); }
+            70% { transform: translate3d(28vw, 14px, 0); }
+            90% { transform: translate3d(8vw, -8px, 0); }
+            100% { transform: translate3d(-130px, 4px, 0); }
+        }
+
+        .swim-ltr {
+            animation: swimAcrossLeftToRight var(--swim-duration, 11s) linear forwards;
+        }
+
+        .swim-rtl {
+            animation: swimAcrossRightToLeft var(--swim-duration, 11s) linear forwards;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-500/30 selection:text-gold-300 pb-16">
+
+    <!-- Subtelny śnieg w tle -->
+    <div id="snow-container" aria-hidden="true"></div>
+
+    <!-- Warstwa świątecznej rybki (pointer-events: none na kontenerze) -->
+    <div id="santa-fish-layer" aria-live="polite">
+        <div id="santa-fish-actor" role="button" tabindex="0" aria-label="Kliknij świąteczną rybkę!" title="Kliknij mnie! 🐟">
+            <div id="fish-svg-wrap" class="fish-svg-wrap">
+                <svg width="96" height="74" viewBox="0 0 110 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Ogon (animowany) -->
+                    <g class="fish-tail">
+                        <path d="M27 38L7 22C4 28 4 48 7 54L27 38Z" fill="url(#tailGrad)" stroke="#d4af37" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M22 38L10 29M22 38L10 47" stroke="#f3d26a" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+                    </g>
+                    <!-- Płetwa grzbietowa -->
+                    <path d="M40 24C44 13 57 12 63 23Z" fill="#f59e0b" stroke="#d4af37" stroke-width="1.2"/>
+                    <!-- Korpus rybki -->
+                    <ellipse cx="56" cy="39" rx="31" ry="18" fill="url(#bodyGrad)" stroke="#d4af37" stroke-width="1.8"/>
+                    <!-- Łuski dekoracyjne -->
+                    <path d="M43 32C46 35 46 41 43 44M52 30C55 34 55 42 52 46M61 32C64 36 64 41 61 45" stroke="#fde68a" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+                    <!-- Płetwa boczna (animowana) -->
+                    <g class="fish-fin">
+                        <path d="M51 43C44 47 41 53 45 55C50 56 56 51 58 46Z" fill="#fb923c" stroke="#d4af37" stroke-width="1.2"/>
+                    </g>
+                    <!-- Oko -->
+                    <circle cx="72" cy="35" r="4.5" fill="#ffffff"/>
+                    <circle cx="73.3" cy="34.8" r="2.4" fill="#0b1f1a"/>
+                    <circle cx="74.2" cy="33.8" r="0.9" fill="#ffffff"/>
+                    <!-- Rumieniec -->
+                    <ellipse cx="70" cy="42" rx="3.5" ry="2" fill="#ef4444" opacity="0.45"/>
+                    <!-- Uśmiech -->
+                    <path d="M81 42C79 44.5 76 44.5 74.5 43.5" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round"/>
+                    <!-- Czapka Mikołaja -->
+                    <g transform="translate(2, -1)">
+                        <path d="M50 24C54 8 68 5 76 15C79 19 82 22 83 25L49 26Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.2"/>
+                        <path d="M50 24C53 12 63 8 69 12" stroke="#fca5a5" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
+                        <!-- Biały pasek futerka -->
+                        <rect x="46" y="21" width="32" height="7" rx="3.5" fill="#f3efe6" stroke="#d4af37" stroke-width="0.8"/>
+                        <!-- Pompon -->
+                        <circle cx="83" cy="23" r="5" fill="#f3efe6" stroke="#d4af37" stroke-width="0.9"/>
+                    </g>
+                    <!-- Bąbelki -->
+                    <circle cx="94" cy="31" r="2.4" fill="#e0f2fe" opacity="0.75"/>
+                    <circle cx="101" cy="24" r="1.7" fill="#e0f2fe" opacity="0.55"/>
+                    <defs>
+                        <linearGradient id="bodyGrad" x1="25" y1="22" x2="87" y2="56" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#f59e0b"/>
+                            <stop offset="55%" stop-color="#fb923c"/>
+                            <stop offset="100%" stop-color="#facc15"/>
+                        </linearGradient>
+                        <linearGradient id="tailGrad" x1="6" y1="22" x2="27" y2="54" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#dc2626"/>
+                            <stop offset="100%" stop-color="#f59e0b"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+        <div id="fish-bubble" role="status">Wesołych! Czas na kraul!</div>
+    </div>
+
+    <!-- Główny kontener aplikacji -->
+    <main class="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-5">
+
+        <!-- 1. GÓRNY PASEK Z PRZEŁĄCZNIKAMI: Śnieg i Rybka -->
+        <div class="flex flex-wrap items-center justify-end gap-2">
+            <button
+                type="button"
+                id="snowToggleBtn"
+                onclick="toggleSnow()"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-cream-200 hover:text-gold-300 bg-forest-900/90 hover:bg-forest-800 border border-gold-500/30 px-3.5 py-2 rounded-full transition-colors shadow-sm"
+                aria-pressed="true"
+            >
+                <span id="snowToggleIcon">❄️</span>
+                <span id="snowToggleText">Śnieg: WŁ.</span>
+            </button>
+
+            <button
+                type="button"
+                id="fishToggleBtn"
+                onclick="toggleFish()"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-cream-200 hover:text-gold-300 bg-forest-900/90 hover:bg-forest-800 border border-gold-500/30 px-3.5 py-2 rounded-full transition-colors shadow-sm"
+                aria-pressed="true"
+            >
+                <span>🐟</span>
+                <span id="fishToggleText">Rybka: WŁ.</span>
+            </button>
+        </div>
+
+        <!-- 2. NAGŁÓWEK ŚWIĄTECZNY -->
+        <header class="festive-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold-500 to-transparent"></div>
+
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-cream-100 tracking-tight">
+                Karnet na basen
+            </h1>
+
+            <p class="text-gold-400 text-lg sm:text-xl font-bold mt-2 tracking-wide">
+                dla Ryby
+            </p>
+        </header>
+
+        <!-- 3. PANEL BUDŻETU (START 400,00 ZŁ) + NOTATKA I PRZYCISKI -->
+        <section class="festive-card rounded-3xl p-5 sm:p-6 space-y-5">
+            <!-- Saldo główne -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <span class="block text-xs font-semibold uppercase tracking-widest text-cream-300 mb-1">Pozostałe saldo</span>
+                    <div class="flex items-baseline gap-2">
+                        <span id="remainingBalance" class="text-4xl sm:text-5xl font-extrabold text-gold-400 tabular-nums tracking-tight">400,00</span>
+                        <span class="text-lg font-bold text-gold-300">zł</span>
+                    </div>
+                </div>
+                <div class="sm:text-right text-sm text-cream-300 border-t sm:border-t-0 pt-2 sm:pt-0 border-gold-500/15">
+                    <div>Wykorzystano: <strong id="spentBalance" class="text-cream-100 font-bold tabular-nums">0,00 zł</strong></div>
+                    <div class="text-xs opacity-75 mt-0.5 tabular-nums">Budżet startowy: 400,00 zł</div>
+                </div>
+            </div>
+
+            <!-- Złoty pasek postępu -->
+            <div class="space-y-1.5">
+                <div class="w-full h-3 bg-forest-950 rounded-full overflow-hidden border border-gold-500/20 p-0.5">
+                    <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-gold-600 via-gold-500 to-gold-300 transition-all duration-500 ease-out" style="width: 100%;"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-cream-300">
+                    <span id="exhaustedBanner" class="text-gold-300 font-semibold hidden">Karnet ukończony! Sprawdź swoje podsumowanie.</span>
+                    <span id="progressLabel">Pozostało 100% budżetu</span>
+                    <span id="entriesCountBadge" class="font-medium tabular-nums">0 wejść</span>
+                </div>
+            </div>
+
+            <!-- Kafelki przelicznika pozostałych wejść -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-forest-950/65 border border-gold-500/20 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs uppercase tracking-wider text-gold-300 font-bold">19,00 zł • 60 min</div>
+                        <div class="text-xs text-cream-300 mt-0.5">Pn–pt 6:45–16:00 (max 21 wejść)</div>
+                    </div>
+                    <div class="text-right">
+                        <div id="left19" class="text-2xl font-extrabold text-cream-100 tabular-nums">21</div>
+                        <div class="text-[11px] text-cream-300">pozostało</div>
+                    </div>
+                </div>
+
+                <div class="bg-forest-950/65 border border-gold-500/20 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs uppercase tracking-wider text-gold-300 font-bold">22,00 zł • 60 min</div>
+                        <div class="text-xs text-cream-300 mt-0.5">Popoł./week./święta (max 18 wejść)</div>
+                    </div>
+                    <div class="text-right">
+                        <div id="left22" class="text-2xl font-extrabold text-cream-100 tabular-nums">18</div>
+                        <div class="text-[11px] text-cream-300">pozostało</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pole na opcjonalną notatkę -->
+            <div class="space-y-1.5 pt-1">
+                <label for="entryNoteInput" class="block text-xs font-semibold uppercase tracking-wider text-cream-300">
+                    Opcjonalna notatka do wizyty
+                </label>
+                <input
+                    type="text"
+                    id="entryNoteInput"
+                    maxlength="120"
+                    placeholder="Np. 1000 m kraulem, sauna, pływanie z ekipą..."
+                    class="w-full rounded-2xl bg-forest-950/70 border border-gold-500/25 focus:border-gold-400 focus:ring-1 focus:ring-gold-400/50 px-4 py-3 text-sm text-cream-100 placeholder:text-cream-300/45 outline-none transition-colors"
+                />
+            </div>
+
+            <!-- Dwa duże złote przyciski -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                    type="button"
+                    onclick="addEntry(19, 'Pn–pt (6:45–16:00)')"
+                    class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-forest-950 font-bold text-sm sm:text-base shadow-lg shadow-black/30 active:scale-[0.98] transition-all"
+                >
+                    + Wejście 19 zł
+                </button>
+                <button
+                    type="button"
+                    onclick="addEntry(22, 'Popołudnie / Weekend / Święta')"
+                    class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-forest-950 font-bold text-sm sm:text-base shadow-lg shadow-black/30 active:scale-[0.98] transition-all"
+                >
+                    + Wejście 22 zł
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. KARTA STEMPLI (siatka 21 okrągłych pól: 3 rzędy po 7) -->
+        <section class="festive-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-cream-100 tracking-tight flex items-center gap-2">
+                        <span>Karta Stempli</span>
+                        <span id="stampsCounter" class="text-xs font-bold text-gold-300 bg-forest-950/70 border border-gold-500/25 px-2.5 py-0.5 rounded-full tabular-nums">
+                            0 / 21
+                        </span>
+                    </h2>
+                    <p class="text-xs text-cream-300 mt-0.5">Każde odznaczone wejście zamienia pole w złotą gwiazdkę ★</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onclick="openSummaryModal()"
+                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-300 hover:text-forest-950 bg-forest-950/75 hover:bg-gold-400 border border-gold-500/40 px-3 py-2 rounded-xl transition-all"
+                    >
+                        <span>📊</span>
+                        <span>Podsumowanie</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="openResetModal()"
+                        class="text-xs font-semibold text-cream-200 hover:text-gold-300 bg-forest-950/75 hover:bg-forest-800 border border-gold-500/25 px-3 py-2 rounded-xl transition-colors"
+                    >
+                        Resetuj
+                    </button>
+                </div>
+            </div>
+
+            <div id="stampsGrid" class="grid grid-cols-7 gap-2 sm:gap-3 pt-1">
+                <!-- Generowane przez JavaScript -->
+            </div>
+        </section>
+
+        <!-- 5. HISTORIA WEJŚĆ -->
+        <section class="festive-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg sm:text-xl font-bold text-cream-100 tracking-tight">
+                    Historia wejść
+                </h2>
+                <span id="historyBadge" class="text-xs font-medium text-cream-300 bg-forest-950/60 border border-gold-500/20 px-2.5 py-1 rounded-full tabular-nums">
+                    0 wpisów
+                </span>
+            </div>
+
+            <ul id="historyList" class="space-y-2.5">
+                <!-- Generowane przez JavaScript -->
+            </ul>
+        </section>
+
+        <footer class="text-center text-xs text-cream-300/65 pt-2">
+            Wszystkie wizyty, notatki, czasy dodania oraz ustawienia śniegu i rybki zapisują się automatycznie w pamięci przeglądarki (localStorage).
+        </footer>
+    </main>
+
+    <!-- 6. MODAL: ŚWIĄTECZNO-BASENOWE PODSUMOWANIE RYBY -->
+    <div id="summaryModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-forest-950/85 backdrop-blur-sm">
+        <div class="festive-card rounded-t-3xl sm:rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-slide-up border-gold-500/45">
+            <!-- Nagłówek modalu -->
+            <div class="px-6 py-5 border-b border-gold-500/20 flex items-start justify-between gap-3 bg-forest-950/50">
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-widest text-gold-300 mb-1">
+                        🏆 Raport sezonu basenowego
+                    </div>
+                    <h3 class="text-xl font-extrabold text-cream-100 leading-tight">
+                        Świąteczno-Basenowe Podsumowanie Ryby
+                    </h3>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeSummaryModal()"
+                    class="w-9 h-9 rounded-full bg-forest-900 hover:bg-forest-800 border border-gold-500/25 text-cream-200 hover:text-gold-300 flex items-center justify-center text-sm font-bold shrink-0 transition-colors"
+                    aria-label="Zamknij podsumowanie"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <!-- Treść przewijana podsumowania -->
+            <div id="summaryBody" class="p-6 overflow-y-auto space-y-5 flex-1">
+                <!-- Generowane dynamicznie przez JavaScript -->
+            </div>
+
+            <!-- Stopka modalu -->
+            <div class="px-6 py-4 border-t border-gold-500/20 bg-forest-950/60 flex flex-wrap items-center justify-between gap-3">
+                <button
+                    type="button"
+                    onclick="closeSummaryModal()"
+                    class="px-4 py-2.5 rounded-xl text-sm font-medium text-cream-200 bg-forest-900 border border-gold-500/25 hover:border-gold-500/45 transition-colors"
+                >
+                    Zamknij
+                </button>
+                <button
+                    type="button"
+                    id="copySummaryBtn"
+                    onclick="copySummaryToClipboard()"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-forest-950 bg-gradient-to-b from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 active:scale-[0.98] transition-all shadow-md"
+                >
+                    <span>📋</span>
+                    <span>Kopiuj podsumowanie</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: POTWIERDZENIE RESETU (bez alert/confirm) -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-forest-950/85 backdrop-blur-sm">
+        <div class="festive-card rounded-3xl max-w-sm w-full p-6 space-y-4 animate-fade-in">
+            <h3 class="text-lg font-bold text-gold-300">Zresetować cały karnet?</h3>
+            <p class="text-sm text-cream-200 leading-relaxed">
+                Wszystkie zapisane wejścia, notatki i stemple zostaną usunięte, a budżet wróci do kwoty <strong class="text-gold-300 font-bold tabular-nums">400,00 zł</strong>.
+            </p>
+            <div class="flex justify-end gap-2.5 pt-1">
+                <button
+                    type="button"
+                    onclick="closeResetModal()"
+                    class="px-4 py-2 rounded-xl text-sm font-medium text-cream-200 bg-forest-950/80 border border-gold-500/25 hover:border-gold-500/45 transition-colors"
+                >
+                    Anuluj
+                </button>
+                <button
+                    type="button"
+                    onclick="confirmReset()"
+                    class="px-4 py-2 rounded-xl text-sm font-bold text-forest-950 bg-gold-500 hover:bg-gold-400 transition-colors"
+                >
+                    Tak, resetuj
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST (powiadomienia bez alert) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-4 transition-all duration-300 max-w-[92vw]">
+        <div id="toastBox" class="bg-forest-900 border border-gold-500/65 text-cream-100 px-4 py-3 rounded-2xl text-sm font-medium shadow-2xl text-center">
+            Komunikat
+        </div>
+    </div>
+
+    <script>
+        // --- STAŁE KONFIGURACYJNE ---
+        const START_BUDGET = 400;
+        const PRICE_MORNING = 19;
+        const PRICE_EVENING = 22;
+        const TOTAL_STAMPS = 21;
+        const STORAGE_KEY = 'swiateczny_karnet_ryba_ucs_umk_v4';
+        const SNOW_KEY = 'swiateczny_karnet_ryba_snow_v1';
+        const FISH_KEY = 'swiateczny_karnet_ryba_fish_v1';
+
+        const WEEKDAYS_PL = [
+            'Niedziela',
+            'Poniedziałek',
+            'Wtorek',
+            'Środa',
+            'Czwartek',
+            'Piątek',
+            'Sobota'
+        ];
+
+        // --- BOGATA PULA TEKSTÓW SCI-FI + PŁYWANIE ---
+        const SCIFI_SWIM_QUOTES = [
+            // Diuna
+            'Kto kontroluje chlor, ten kontroluje wszechświat!',
+            'Nie wolno mi się bać. Strach to zabójca tempa kraula.',
+            'Woda w UCS UMK jest rzadsza niż przyprawa na Arrakis — płyń!',
+            'Bless the Maker and His water! Na basen, Rybo!',
+            // Star Wars
+            'Niech Moc… i wyporność będą z Tobą!',
+            'To nie jest basen, którego szukasz… żart, wskakuj!',
+            'Robię nawrót w mniej niż 12 parseków!',
+            'Wyczuwam silną Moc w tym motylku.',
+            'Ciemna Strona ma ciasteczka, Jasna ma 25 metrów toru.',
+            // Autostopem przez Galaktykę
+            'Nie panikuj! I zawsze miej przy sobie ręcznik!',
+            'Odpowiedź na pytanie o liczbę długości? Oczywiście 42!',
+            'Żegnajcie i dzięki za wszystkie przepłynięte baseny!',
+            // Star Trek
+            'Tor czwarty. Płynąć tam, gdzie żaden delfin jeszcze nie dotarł.',
+            'Beam me up, Scotty… tylko daj się najpierw wytrzeć!',
+            'Żyj długo i płyń pomyślnie!',
+            // Matrix
+            'Nie ma łyżki… ale jest woda w basenie. Weź czerwoną pigułkę!',
+            'Znam kung-fu… i styl klasyczny.',
+            'Obudź się, Neo. Czas na trening w UCS UMK.',
+            // Interstellar
+            'Ta jedna minuta pod wodą to siedem lat w kolejce po ręcznik.',
+            'Grawitacja nie ma tu władzy — płyniesz jak w Gargantui!',
+            // Obcy / Alien
+            'W basenie nikt nie usłyszy Twojego sapania po 1000 metrach.',
+            // Cyberpunk
+            'Wstawaj, Samuraju. Mamy 25 metrów do przepłynięcia!',
+            'Każdy implant wodoodporny potrzebuje regularnego testu!'
+        ];
+
+        let entries = []; // { id, price, label, note, timestamp, date, time }
+        let snowEnabled = true;
+        let fishEnabled = true;
+        let fishTimer = null;
+        let fishHideTimer = null;
+        let bubbleTimer = null;
+        let bubbleFollowRaf = null;
+        let lastAddedId = null;
+        let toastTimer = null;
+
+        // --- INICJALIZACJA ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            createSnowflakes();
+            applySnowState();
+            applyFishState();
+            initFishInteractions();
+            render();
+        });
+
+        // --- ŚNIEG W TLE Z PRZEŁĄCZNIKIEM ---
+        function createSnowflakes() {
+            const container = document.getElementById('snow-container');
+            container.innerHTML = '';
+            const symbols = ['❄', '•', '✦', '•'];
+            const count = 30;
+
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snowflake';
+                flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                flake.style.left = (Math.random() * 100) + 'vw';
+                flake.style.fontSize = (8 + Math.random() * 11) + 'px';
+                flake.style.opacity = (0.2 + Math.random() * 0.45).toFixed(2);
+                flake.style.animationDuration = (10 + Math.random() * 12) + 's';
+                flake.style.animationDelay = (-Math.random() * 18) + 's';
+                container.appendChild(flake);
+            }
+        }
+
+        function toggleSnow() {
+            snowEnabled = !snowEnabled;
+            try {
+                localStorage.setItem(SNOW_KEY, snowEnabled ? '1' : '0');
+            } catch (err) {
+                console.error('Błąd zapisu ustawień śniegu:', err);
+            }
+            applySnowState();
+        }
+
+        function applySnowState() {
+            const container = document.getElementById('snow-container');
+            const btn = document.getElementById('snowToggleBtn');
+            const text = document.getElementById('snowToggleText');
+
+            if (snowEnabled) {
+                container.classList.remove('snow-off');
+                text.textContent = 'Śnieg: WŁ.';
+                btn.setAttribute('aria-pressed', 'true');
+            } else {
+                container.classList.add('snow-off');
+                text.textContent = 'Śnieg: WYŁ.';
+                btn.setAttribute('aria-pressed', 'false');
+            }
+        }
+
+        // --- PRZEPŁYWAJĄCA ŚWIĄTECZNA RYBKA W CZAPCE MIKOŁAJA ---
+        function initFishInteractions() {
+            const actor = document.getElementById('santa-fish-actor');
+            if (!actor) return;
+
+            actor.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showFishBubble(getContextualFishQuote(), 3800);
+            });
+
+            actor.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    showFishBubble(getContextualFishQuote(), 3800);
+                }
+            });
+        }
+
+        function toggleFish() {
+            fishEnabled = !fishEnabled;
+            try {
+                localStorage.setItem(FISH_KEY, fishEnabled ? '1' : '0');
+            } catch (err) {
+                console.error('Błąd zapisu ustawień rybki:', err);
+            }
+            applyFishState();
+        }
+
+        function applyFishState() {
+            const btn = document.getElementById('fishToggleBtn');
+            const text = document.getElementById('fishToggleText');
+            const actor = document.getElementById('santa-fish-actor');
+            const bubble = document.getElementById('fish-bubble');
+
+            if (fishEnabled) {
+                text.textContent = 'Rybka: WŁ.';
+                btn.setAttribute('aria-pressed', 'true');
+                scheduleNextFish(1600);
+            } else {
+                text.textContent = 'Rybka: WYŁ.';
+                btn.setAttribute('aria-pressed', 'false');
+                stopFishTracking();
+                if (fishTimer) clearTimeout(fishTimer);
+                if (fishHideTimer) clearTimeout(fishHideTimer);
+                if (bubbleTimer) clearTimeout(bubbleTimer);
+                actor.classList.remove('fish-visible', 'swim-ltr', 'swim-rtl');
+                bubble.classList.remove('bubble-visible', 'bubble-below');
+            }
+        }
+
+        function stopFishTracking() {
+            if (bubbleFollowRaf) {
+                cancelAnimationFrame(bubbleFollowRaf);
+                bubbleFollowRaf = null;
+            }
+        }
+
+        function startFishTracking() {
+            stopFishTracking();
+            const updateBubblePos = () => {
+                const actor = document.getElementById('santa-fish-actor');
+                const bubble = document.getElementById('fish-bubble');
+                if (!actor || !bubble || !fishEnabled) return;
+
+                const rect = actor.getBoundingClientRect();
+                const bubbleWidth = Math.min(260, Math.max(170, bubble.offsetWidth || 220));
+                const bubbleHeight = bubble.offsetHeight || 48;
+
+                let left = rect.left + rect.width / 2 - bubbleWidth / 2;
+                left = Math.max(10, Math.min(window.innerWidth - bubbleWidth - 10, left));
+
+                let top = rect.top - bubbleHeight - 12;
+                if (top < 12) {
+                    top = Math.min(window.innerHeight - bubbleHeight - 12, rect.bottom + 12);
+                    bubble.classList.add('bubble-below');
+                } else {
+                    bubble.classList.remove('bubble-below');
+                }
+
+                bubble.style.left = `${left}px`;
+                bubble.style.top = `${top}px`;
+                bubble.style.width = `${bubbleWidth}px`;
+
+                bubbleFollowRaf = requestAnimationFrame(updateBubblePos);
+            };
+            bubbleFollowRaf = requestAnimationFrame(updateBubblePos);
+        }
+
+        function getContextualFishQuote() {
+            const remaining = getRemaining();
+            const doneCount = entries.length;
+            const left19 = Math.floor(remaining / PRICE_MORNING);
+            const left22 = Math.floor(remaining / PRICE_EVENING);
+            const notesCount = entries.filter(e => e.note && e.note.trim().length > 0).length;
+
+            // Zawsze mieszamy dynamiczne komentarze karnetowe z lore sci-fi
+            const pool = [
+                'Wesołych! Czas na kraul!',
+                'Bul, bul… nie w barszczu!',
+                'Forma sama się nie przepłynie!',
+                'Święty Mikołaj patrzy na frekwencję!',
+                'Płetwy w górę! Woda w UCS UMK czeka!',
+                ...SCIFI_SWIM_QUOTES
+            ];
+
+            if (isCompleted()) {
+                pool.push(
+                    'Karnet przepłynięty! Oficjalnie jesteś Olimpijczykiem!',
+                    'Wszystkie gwiazdki zdobyte! Czas na pierniczka i podsumowanie!'
+                );
+            } else if (doneCount === 0) {
+                pool.push(
+                    'Start z 400 zł! Pierwszy stempel sam się nie wklei!',
+                    'Zero wejść? Barszcz się nie liczy jako trening!'
+                );
+            } else if (remaining < 100) {
+                pool.push(
+                    `Zostało już tylko ${formatPLN(remaining)}! Finiszujesz jak rekin!`,
+                    `Końcówka karnetu: ${left19}× po 19 zł lub ${left22}× po 22 zł!`
+                );
+            } else {
+                pool.push(
+                    `Jeszcze ${formatPLN(remaining)} do przepłynięcia — nie zwalniaj!`,
+                    `Masz już ${doneCount}/${TOTAL_STAMPS} gwiazdek — dobra robota!`
+                );
+            }
+
+            if (notesCount > 0) {
+                pool.push(`Widzę ${notesCount} ${notesCount === 1 ? 'notatkę' : 'notatki'} — zakwasy udokumentowane!`);
+            } else if (doneCount > 0) {
+                pool.push('Dodaj notatkę przy następnym wejściu, będzie co czytać!');
+            }
+
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function scheduleNextFish(customDelayMs) {
+            if (!fishEnabled) return;
+            if (fishTimer) clearTimeout(fishTimer);
+            // Co 6–10 sekund
+            const delay = typeof customDelayMs === 'number'
+                ? customDelayMs
+                : (6000 + Math.random() * 4000);
+            fishTimer = setTimeout(spawnFish, delay);
+        }
+
+        function spawnFish() {
+            if (!fishEnabled) return;
+            const actor = document.getElementById('santa-fish-actor');
+            const wrap = document.getElementById('fish-svg-wrap');
+            const bubble = document.getElementById('fish-bubble');
+
+            stopFishTracking();
+            actor.classList.remove('fish-visible', 'swim-ltr', 'swim-rtl');
+            bubble.classList.remove('bubble-visible', 'bubble-below');
+            actor.style.top = '';
+            actor.style.bottom = '';
+            actor.style.left = '';
+            actor.style.right = '';
+            actor.style.transform = '';
+
+            const direction = Math.random() < 0.5 ? 'ltr' : 'rtl';
+            const durationSec = (9.5 + Math.random() * 3.0).toFixed(1);
+            const vh = window.innerHeight;
+            const minTop = 90;
+            const maxTop = Math.max(minTop + 40, vh - 135);
+            const swimTop = Math.round(minTop + Math.random() * (maxTop - minTop));
+
+            actor.style.left = '0';
+            actor.style.top = `${swimTop}px`;
+            actor.style.setProperty('--swim-duration', `${durationSec}s`);
+
+            if (direction === 'ltr') {
+                wrap.classList.remove('flipped');
+                void actor.offsetWidth;
+                actor.classList.add('fish-visible', 'swim-ltr');
+            } else {
+                wrap.classList.add('flipped');
+                void actor.offsetWidth;
+                actor.classList.add('fish-visible', 'swim-rtl');
+            }
+
+            startFishTracking();
+
+            // Automatyczne pojawienie się chmurki podczas przepływania
+            const speechDelay = 850 + Math.random() * 1400;
+            if (bubbleTimer) clearTimeout(bubbleTimer);
+            bubbleTimer = setTimeout(() => {
+                if (!fishEnabled) return;
+                showFishBubble(getContextualFishQuote(), 4600);
+            }, speechDelay);
+
+            const totalMs = Math.round(parseFloat(durationSec) * 1000);
+            fishHideTimer = setTimeout(() => {
+                stopFishTracking();
+                actor.classList.remove('fish-visible', 'swim-ltr', 'swim-rtl');
+                bubble.classList.remove('bubble-visible', 'bubble-below');
+                scheduleNextFish();
+            }, totalMs);
+        }
+
+        function showFishBubble(customText, durationMs = 3400) {
+            const bubble = document.getElementById('fish-bubble');
+            if (!bubble || !fishEnabled) return;
+
+            bubble.textContent = customText || getContextualFishQuote();
+            startFishTracking();
+            bubble.classList.add('bubble-visible');
+
+            if (bubbleTimer) clearTimeout(bubbleTimer);
+            bubbleTimer = setTimeout(() => {
+                bubble.classList.remove('bubble-visible');
+            }, durationMs);
+        }
+
+        // --- LOCALSTORAGE ---
+        function loadState() {
+            try {
+                const savedEntries = localStorage.getItem(STORAGE_KEY);
+                entries = savedEntries ? JSON.parse(savedEntries) : [];
+                if (!Array.isArray(entries)) entries = [];
+
+                const savedSnow = localStorage.getItem(SNOW_KEY);
+                snowEnabled = savedSnow === null ? true : savedSnow === '1';
+
+                const savedFish = localStorage.getItem(FISH_KEY);
+                fishEnabled = savedFish === null ? true : savedFish === '1';
+            } catch (err) {
+                console.error('Błąd odczytu localStorage:', err);
+                entries = [];
+            }
+        }
+
+        function saveEntries() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+            } catch (err) {
+                console.error('Błąd zapisu localStorage:', err);
+            }
+        }
+
+        // --- OBLICZENIA I FORMATOWANIE ---
+        function getSpent() {
+            return entries.reduce((sum, item) => sum + Number(item.price), 0);
+        }
+
+        function getRemaining() {
+            return Math.max(0, START_BUDGET - getSpent());
+        }
+
+        function isCompleted() {
+            return getRemaining() < PRICE_MORNING || entries.length >= TOTAL_STAMPS;
+        }
+
+        function formatPLN(amount) {
+            return Number(amount).toFixed(2).replace('.', ',') + ' zł';
+        }
+
+        function formatDateTime(ts) {
+            const d = new Date(ts);
+            const dateStr = d.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const timeStr = d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+            return { dateStr, timeStr, full: `${dateStr} o ${timeStr}` };
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // --- AKCJE UŻYTKOWNIKA ---
+        function addEntry(price, label) {
+            const remaining = getRemaining();
+
+            if (entries.length >= TOTAL_STAMPS || remaining < price) {
+                if (remaining < PRICE_MORNING || entries.length >= TOTAL_STAMPS) {
+                    showToast('Karnet ukończony! Otwieram Twoje podsumowanie.');
+                    openSummaryModal();
+                } else {
+                    showToast(`Za mało środków na wejście ${price} zł (pozostało ${formatPLN(remaining)}).`);
+                }
+                return;
+            }
+
+            const noteInput = document.getElementById('entryNoteInput');
+            const note = noteInput.value.trim();
+            const nowTs = Date.now();
+            const dt = formatDateTime(nowTs);
+
+            const newItem = {
+                id: 'entry_' + nowTs + '_' + Math.random().toString(36).slice(2, 6),
+                price: Number(price),
+                label,
+                note,
+                timestamp: nowTs,
+                date: dt.dateStr,
+                time: dt.timeStr
+            };
+
+            entries.unshift(newItem);
+            lastAddedId = newItem.id;
+            noteInput.value = '';
+            saveEntries();
+            render();
+
+            if (isCompleted()) {
+                showToast('🎉 Ryba przepłynęła cały karnet! Czas na podsumowanie.');
+                setTimeout(() => openSummaryModal(), 650);
+            } else {
+                showToast(`Dodano wejście ${price} zł! Miłego pływania, Rybo!`);
+            }
+        }
+
+        function deleteEntry(id) {
+            entries = entries.filter(item => item.id !== id);
+            saveEntries();
+            render();
+            showToast('Usunięto wpis z historii.');
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            entries = [];
+            lastAddedId = null;
+            saveEntries();
+            render();
+            closeResetModal();
+            showToast('Karnet został zresetowany do 400,00 zł.');
+        }
+
+        // --- STATYSTYKI I MODAL PODSUMOWANIA ---
+        function computeSummaryStats() {
+            const count = entries.length;
+            const spent = getSpent();
+            const remaining = getRemaining();
+
+            const count19 = entries.filter(e => Number(e.price) === PRICE_MORNING).length;
+            const count22 = entries.filter(e => Number(e.price) === PRICE_EVENING).length;
+
+            const sortedAsc = [...entries].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+            const first = sortedAsc[0] || null;
+            const last = sortedAsc[sortedAsc.length - 1] || null;
+
+            let durationDays = 0;
+            let avgGapText = '—';
+            if (first && last && count >= 2) {
+                const diffMs = Math.max(0, last.timestamp - first.timestamp);
+                durationDays = Math.max(1, Math.round(diffMs / (1000 * 60 * 60 * 24)));
+                const avgDays = diffMs / (1000 * 60 * 60 * 24) / (count - 1);
+                if (avgDays < 1) {
+                    const avgHours = Math.max(1, Math.round(avgDays * 24));
+                    avgGapText = `${avgHours} godz.`;
+                } else {
+                    avgGapText = `${avgDays.toFixed(1).replace('.', ',')} dnia`;
+                }
+            } else if (count === 1) {
+                durationDays = 1;
+                avgGapText = '1 wizyta';
+            }
+
+            let topWeekday = '—';
+            if (count > 0) {
+                const dayCounts = {};
+                sortedAsc.forEach(e => {
+                    const dayName = WEEKDAYS_PL[new Date(e.timestamp).getDay()];
+                    dayCounts[dayName] = (dayCounts[dayName] || 0) + 1;
+                });
+                const best = Object.entries(dayCounts).sort((a, b) => b[1] - a[1])[0];
+                topWeekday = `${best[0]} (${best[1]}×)`;
+            }
+
+            const notes = sortedAsc.filter(e => e.note && e.note.trim().length > 0);
+
+            return {
+                count,
+                spent,
+                remaining,
+                count19,
+                count22,
+                first,
+                last,
+                durationDays,
+                avgGapText,
+                topWeekday,
+                notes
+            };
+        }
+
+        function openSummaryModal() {
+            const modal = document.getElementById('summaryModal');
+            renderSummaryBody();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSummaryModal() {
+            const modal = document.getElementById('summaryModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderSummaryBody() {
+            const container = document.getElementById('summaryBody');
+            const s = computeSummaryStats();
+
+            if (s.count === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl bg-forest-950/50 border border-dashed border-gold-500/25 space-y-2">
+                        <div class="text-3xl">🐟</div>
+                        <p class="text-sm font-semibold text-cream-100">Jeszcze brak wizyt do podsumowania!</p>
+                        <p class="text-xs text-cream-300">Dodaj pierwsze wejście na basen, a tutaj pojawią się wszystkie statystyki sezonu i Twoje notatki.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const firstStr = s.first ? formatDateTime(s.first.timestamp).full : '—';
+            const lastStr = s.last ? formatDateTime(s.last.timestamp).full : '—';
+            const pct19 = s.count > 0 ? Math.round((s.count19 / s.count) * 100) : 0;
+            const pct22 = s.count > 0 ? Math.round((s.count22 / s.count) * 100) : 0;
+
+            const notesHtml = s.notes.length === 0
+                ? `<p class="text-xs text-cream-300 italic bg-forest-950/45 border border-dashed border-gold-500/20 rounded-xl p-3.5 text-center">Brak dodanych notatek podczas wizyt.</p>`
+                : s.notes.map((n, idx) => {
+                    const dt = formatDateTime(n.timestamp);
+                    return `
+                        <div class="bg-forest-950/60 border border-gold-500/15 rounded-xl p-3 space-y-1">
+                            <div class="flex items-center justify-between gap-2 text-[11px] text-gold-300 font-semibold tabular-nums">
+                                <span>#${idx + 1} • ${dt.dateStr} o ${dt.timeStr}</span>
+                                <span class="text-cream-300">${n.price} zł</span>
+                            </div>
+                            <p class="text-sm text-cream-100 break-words">„${escapeHtml(n.note)}”</p>
+                        </div>
+                    `;
+                }).join('');
+
+            container.innerHTML = `
+                ${isCompleted() ? `
+                    <div class="bg-gold-500/15 border border-gold-400/50 rounded-2xl p-4 text-center">
+                        <div class="text-sm font-bold text-gold-300">🎉 Gratulacje! Ryba oficjalnie przepłynęła cały karnet!</div>
+                        <div class="text-xs text-cream-200 mt-1">Wszystkie dostępne wejścia z budżetu 400 zł zostały zrealizowane.</div>
+                    </div>
+                ` : `
+                    <div class="bg-forest-950/55 border border-gold-500/20 rounded-2xl p-3 text-center text-xs text-cream-300">
+                        Podgląd w trakcie sezonu — pozostało jeszcze <strong class="text-gold-300 tabular-nums">${formatPLN(s.remaining)}</strong> do wykorzystania.
+                    </div>
+                `}
+
+                <!-- Główne liczby -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="bg-forest-950/65 border border-gold-500/20 rounded-2xl p-3.5 text-center">
+                        <div class="text-2xl font-extrabold text-gold-400 tabular-nums">${s.count}</div>
+                        <div class="text-[11px] text-cream-300 mt-0.5">Liczba wizyt</div>
+                    </div>
+                    <div class="bg-forest-950/65 border border-gold-500/20 rounded-2xl p-3.5 text-center">
+                        <div class="text-base sm:text-lg font-extrabold text-cream-100 tabular-nums">${formatPLN(s.spent)}</div>
+                        <div class="text-[11px] text-cream-300 mt-0.5">Wydano</div>
+                    </div>
+                    <div class="bg-forest-950/65 border border-gold-500/20 rounded-2xl p-3.5 text-center">
+                        <div class="text-base sm:text-lg font-extrabold text-gold-300 tabular-nums">${formatPLN(s.remaining)}</div>
+                        <div class="text-[11px] text-cream-300 mt-0.5">Reszta</div>
+                    </div>
+                </div>
+
+                <!-- Daty i czas trwania -->
+                <div class="bg-forest-950/55 border border-gold-500/20 rounded-2xl p-4 space-y-2.5 text-sm">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-cream-300">Pierwsza wizyta:</span>
+                        <span class="font-semibold text-cream-100 tabular-nums">${firstStr}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-cream-300">Ostatnia wizyta:</span>
+                        <span class="font-semibold text-cream-100 tabular-nums">${lastStr}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-gold-500/15">
+                        <span class="text-cream-300">Czas trwania sezonu:</span>
+                        <span class="font-bold text-gold-300 tabular-nums">${s.durationDays} ${s.durationDays === 1 ? 'dzień' : 'dni'}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-cream-300">Średni odstęp między wizytami:</span>
+                        <span class="font-semibold text-cream-100 tabular-nums">${s.avgGapText}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-cream-300">Najczęstszy dzień tygodnia:</span>
+                        <span class="font-semibold text-gold-300">${s.topWeekday}</span>
+                    </div>
+                </div>
+
+                <!-- Podział taryf -->
+                <div class="bg-forest-950/55 border border-gold-500/20 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-xs font-bold uppercase tracking-wider text-gold-300">Podział taryf</div>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-cream-200">19 zł (Pn–pt 6:45–16:00)</span>
+                        <span class="font-bold text-cream-100 tabular-nums">${s.count19}× (${pct19}%)</span>
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-cream-200">22 zł (Popołudnia / Weekendy / Święta)</span>
+                        <span class="font-bold text-cream-100 tabular-nums">${s.count22}× (${pct22}%)</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full overflow-hidden bg-forest-900 flex border border-gold-500/20">
+                        <div class="h-full bg-gold-400" style="width: ${pct19}%"></div>
+                        <div class="h-full bg-emerald-400/70" style="width: ${pct22}%"></div>
+                    </div>
+                </div>
+
+                <!-- Pełna lista notatek -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-300">Notatki z wizyt (${s.notes.length})</span>
+                    </div>
+                    <div class="space-y-2">
+                        ${notesHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildSummaryPlainText() {
+            const s = computeSummaryStats();
+            const lines = [
+                '🎄 ŚWIĄTECZNO-BASENOWE PODSUMOWANIE RYBY (UCS UMK Toruń)',
+                '--------------------------------------------------',
+                `Liczba wizyt: ${s.count}`,
+                `Wydana kwota: ${formatPLN(s.spent)}`,
+                `Pozostała reszta: ${formatPLN(s.remaining)}`
+            ];
+
+            if (s.count > 0) {
+                lines.push(`Pierwsza wizyta: ${formatDateTime(s.first.timestamp).full}`);
+                lines.push(`Ostatnia wizyta: ${formatDateTime(s.last.timestamp).full}`);
+                lines.push(`Czas trwania sezonu: ${s.durationDays} ${s.durationDays === 1 ? 'dzień' : 'dni'}`);
+                lines.push(`Średni odstęp między wizytami: ${s.avgGapText}`);
+                lines.push(`Najczęstszy dzień tygodnia: ${s.topWeekday}`);
+                lines.push(`Podział taryf: 19 zł → ${s.count19}× | 22 zł → ${s.count22}×`);
+            }
+
+            lines.push('');
+            lines.push(`NOTATKI Z WIZYT (${s.notes.length}):`);
+            if (s.notes.length === 0) {
+                lines.push('Brak dodanych notatek.');
+            } else {
+                s.notes.forEach((n, idx) => {
+                    const dt = formatDateTime(n.timestamp);
+                    lines.push(`${idx + 1}. [${dt.dateStr} ${dt.timeStr}, ${n.price} zł] ${n.note}`);
+                });
+            }
+
+            return lines.join('\n');
+        }
+
+        function copySummaryToClipboard() {
+            const text = buildSummaryPlainText();
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('Skopiowano podsumowanie do schowka!');
+            } catch (err) {
+                console.error('Nie udało się skopiować:', err);
+                showToast('Nie udało się skopiować tekstu.');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // --- TOAST ---
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            const box = document.getElementById('toastBox');
+            box.textContent = text;
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3400);
+        }
+
+        // --- RENDEROWANIE GŁÓWNE ---
+        function render() {
+            const spent = getSpent();
+            const remaining = getRemaining();
+            const percentRemaining = Math.max(0, Math.min(100, (remaining / START_BUDGET) * 100));
+
+            document.getElementById('remainingBalance').textContent = remaining.toFixed(2).replace('.', ',');
+            document.getElementById('spentBalance').textContent = formatPLN(spent);
+            document.getElementById('progressBar').style.width = percentRemaining + '%';
+
+            const countText = entries.length === 1 ? '1 wejście' :
+                (entries.length >= 2 && entries.length <= 4 ? `${entries.length} wejścia` : `${entries.length} wejść`);
+            document.getElementById('entriesCountBadge').textContent = countText;
+
+            const historyBadgeText = entries.length === 1 ? '1 wpis' :
+                (entries.length >= 2 && entries.length <= 4 ? `${entries.length} wpisy` : `${entries.length} wpisów`);
+            document.getElementById('historyBadge').textContent = historyBadgeText;
+
+            const exhaustedBanner = document.getElementById('exhaustedBanner');
+            const progressLabel = document.getElementById('progressLabel');
+            if (isCompleted()) {
+                exhaustedBanner.classList.remove('hidden');
+                progressLabel.classList.add('hidden');
+            } else {
+                exhaustedBanner.classList.add('hidden');
+                progressLabel.classList.remove('hidden');
+                progressLabel.textContent = `Pozostało ${percentRemaining.toFixed(0)}% budżetu`;
+            }
+
+            document.getElementById('left19').textContent = Math.floor(remaining / PRICE_MORNING);
+            document.getElementById('left22').textContent = Math.floor(remaining / PRICE_EVENING);
+
+            // Siatka stempli (3x7 = 21 okrągłych pól)
+            const doneCount = entries.length;
+            document.getElementById('stampsCounter').textContent = `${doneCount} / ${TOTAL_STAMPS}`;
+            const grid = document.getElementById('stampsGrid');
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= TOTAL_STAMPS; i++) {
+                const slot = document.createElement('div');
+                const isDone = i <= doneCount;
+                const isJustAdded = isDone && i === doneCount && lastAddedId !== null;
+
+                slot.className = `aspect-square rounded-full flex items-center justify-center font-semibold select-none tabular-nums ${
+                    isDone ? 'stamp-done text-base sm:text-xl' : 'stamp-empty text-xs sm:text-sm text-cream-300/70'
+                } ${isJustAdded ? 'animate-stamp-in' : ''}`;
+                slot.textContent = isDone ? '★' : i;
+                slot.setAttribute('aria-label', isDone ? `Wejście nr ${i} zaliczone` : `Pole nr ${i} puste`);
+                grid.appendChild(slot);
+            }
+            lastAddedId = null;
+
+            // Historia wejść
+            const historyList = document.getElementById('historyList');
+            if (entries.length === 0) {
+                historyList.innerHTML = `
+                    <li class="text-center py-6 px-4 rounded-2xl bg-forest-950/45 border border-dashed border-gold-500/20 text-sm text-cream-300">
+                        Brak zapisanych wejść. Kliknij przycisk powyżej, aby zamoczyć płetwy!
+                    </li>
+                `;
+            } else {
+                historyList.innerHTML = entries.map(item => `
+                    <li class="flex items-start sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-forest-950/60 border border-gold-500/15 hover:border-gold-500/35 transition-colors">
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-cream-100 truncate">${escapeHtml(item.label)}</div>
+                            <div class="text-xs text-cream-300 mt-0.5 tabular-nums">${item.date} • ${item.time}</div>
+                            ${item.note ? `<div class="text-xs text-gold-300/90 mt-1 break-words">„${escapeHtml(item.note)}”</div>` : ''}
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="font-bold text-gold-300 text-sm tabular-nums">-${formatPLN(item.price)}</span>
+                            <button
+                                type="button"
+                                onclick="deleteEntry('${item.id}')"
+                                title="Usuń wpis"
+                                class="w-8 h-8 rounded-xl bg-forest-900 hover:bg-red-900/50 border border-gold-500/20 hover:border-red-400/50 text-cream-300 hover:text-red-300 text-xs font-bold flex items-center justify-center transition-colors"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    </li>
+                `).join('');
+            }
+        }
+    </script>
+</body>
+</html>
